@@ -137,15 +137,80 @@ footer{margin-top:60px;background:#222;color:#aaa;text-align:center;padding:20px
 <script>
 let celebrations=[];
 let editingIndex=null;
+
 function nextStep(step){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById('step'+step).classList.add('active');for(let i=1;i<=5;i++){document.getElementById('p'+i).classList.remove('active')}document.getElementById('p'+step).classList.add('active')}
-function getSelectedGifts(){let gifts=[];document.querySelectorAll('#giftOptions input').forEach(g=>{if(g.checked){if(g.value==='Custom'){let custom=document.querySelector('.customGiftInput').value.trim();if(custom) gifts.push(custom)}else{gifts.push(g.value)}}});return gifts}
+
+function getSelectedGifts(){
+  let gifts=[];
+  document.querySelectorAll('#giftOptions input').forEach(g=>{
+    if(g.checked){
+      if(g.value==='Custom'){
+        let custom=document.querySelector('.customGiftInput').value.trim();
+        if(custom) gifts.push(custom);
+      } else {gifts.push(g.value);}
+    }
+  });
+  return gifts;
+}
+
 function toggleGift(el){let label=el.closest('.gift-option');if(label)label.classList.toggle('selected',el.checked)}
 function toggleCustomGift(){document.querySelector('.customGiftContainer').style.display=document.querySelector('.customGiftContainer').style.display==='block'?'none':'block'}
-function fillSummary(){let summary=document.getElementById('summary');summary.innerHTML='';celebrations.forEach(c=>{let giftsText=c.gifts.length>0?c.gifts.join(', '):'No gift selected';let li=document.createElement('li');li.innerHTML=`<strong>${c.name}</strong> (${c.occasion}) - Gifts: ${giftsText}`;summary.appendChild(li)})}
-function confirmOrder(){let gifts=getSelectedGifts();let order={name:document.getElementById('name').value,occasion:document.getElementById('occasion').value,eventDate:document.getElementById('eventDate').value,gifts:gifts,budget:document.getElementById('budget').value,delivery:document.getElementById('deliveryDate').value,reminder:document.getElementById('reminder').value,email:document.getElementById('email').value,phone:document.getElementById('phone').value};if(editingIndex!==null){celebrations[editingIndex]=order;editingIndex=null}else{celebrations.push(order)}resetGiftSelection();fillSummary();nextStep(5)}
+
+function fillSummary(){
+  let summary=document.getElementById('summary');
+  summary.innerHTML='';
+  celebrations.forEach(c=>{
+    let giftsText=c.gifts.length>0?c.gifts.join(', '):'No gift selected';
+    let li=document.createElement('li');
+    li.innerHTML=`<strong>${c.name}</strong> (${c.occasion}) - Gifts: ${giftsText}`;
+    summary.appendChild(li);
+  });
+}
+
+function confirmOrder(){
+  let gifts=getSelectedGifts();
+  let order={
+    name:document.getElementById('name').value,
+    occasion:document.getElementById('occasion').value,
+    eventDate:document.getElementById('eventDate').value,
+    gifts:gifts,
+    budget:document.getElementById('budget').value,
+    delivery:document.getElementById('deliveryDate').value,
+    reminder:document.getElementById('reminder').value,
+    email:document.getElementById('email').value,
+    phone:document.getElementById('phone').value
+  };
+
+  if(editingIndex!==null){celebrations[editingIndex]=order;editingIndex=null;} else {celebrations.push(order);}
+  resetGiftSelection();
+  fillSummary();
+  nextStep(5);
+}
+
 function resetGiftSelection(){document.querySelectorAll('#giftOptions input').forEach(i=>i.checked=false);document.querySelectorAll('.gift-option').forEach(l=>l.classList.remove('selected'));document.querySelector('.customGiftInput').value='';document.querySelector('.customGiftContainer').style.display='none'}
-function showOrders(){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));let list=document.getElementById('orders');list.innerHTML='';celebrations.forEach((c,index)=>{let giftsText=c.gifts.length>0?c.gifts.join(', '):'No gift selected';let item=document.createElement('div');item.className='list-item';item.innerHTML=`<strong>${c.name} - ${c.occasion}</strong><br>Event Date: ${c.eventDate}<br>Gifts: ${giftsText} ($${c.budget})<br>Delivery: ${c.delivery}<br>Reminder: ${c.reminder} day(s) before<br>Email: ${c.email}<br>Phone: ${c.phone}<div class="actions"><button class="btn" onclick="editCelebration(${index})">Edit</button><button class="btn danger" onclick="deleteCelebration(${index})">Delete</button></div>`;list.appendChild(item)});document.getElementById('orderListSection').classList.add('active')}
-function editCelebration(index){let c=celebrations[index];editingIndex=index;document.getElementById('name').value=c.name;document.getElementById('occasion').value=c.occasion;document.getElementById('eventDate').value=c.eventDate;document.getElementById('budget').value=c.budget;document.getElementById('deliveryDate').value=c.delivery;document.getElementById('reminder').value=c.reminder;document.getElementById('email').value=c.email;document.getElementById('phone').value=c.phone;resetGiftSelection();c.gifts.forEach(g=>{let found=false;document.querySelectorAll('#giftOptions input').forEach(i=>{if(i.value===g){i.checked=true;i.closest('.gift-option').classList.add('selected');found=true}});if(!found){let customInput=document.querySelector('#giftOptions input[value="Custom"]');customInput.checked=true;customInput.closest('.gift-option').classList.add('selected');document.querySelector('.customGiftInput').value=g;document.querySelector('.customGiftContainer').style.display='block'}});nextStep(2)}
+
+function showOrders(){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));let list=document.getElementById('orders');list.innerHTML='';celebrations.forEach((c,index)=>{let giftsText=c.gifts.length>0?c.gifts.join(', '):'No gift selected';let item=document.createElement('div');item.className='list-item';item.innerHTML=`<strong>${c.name} - ${c.occasion}</strong><br>Event Date: ${c.eventDate}<br>Gifts: ${giftsText} ($${c.budget})<br>Delivery: ${c.delivery}<br>Reminder: ${c.reminder} day(s) before<br>Email: ${c.email}<br>Phone: ${c.phone}<div class="actions"><button class="btn" onclick="editCelebration(${index})">Edit</button><button class="btn danger" onclick="deleteCelebration(${index})">Delete</button></div>`;list.appendChild(item);});document.getElementById('orderListSection').classList.add('active')}
+
+function editCelebration(index){
+  let c=celebrations[index];
+  editingIndex=index;
+  document.getElementById('name').value=c.name;
+  document.getElementById('occasion').value=c.occasion;
+  document.getElementById('eventDate').value=c.eventDate;
+  document.getElementById('budget').value=c.budget;
+  document.getElementById('deliveryDate').value=c.delivery;
+  document.getElementById('reminder').value=c.reminder;
+  document.getElementById('email').value=c.email;
+  document.getElementById('phone').value=c.phone;
+  resetGiftSelection();
+  c.gifts.forEach(g=>{
+    let found=false;
+    document.querySelectorAll('#giftOptions input').forEach(i=>{if(i.value===g){i.checked=true;i.closest('.gift-option').classList.add('selected');found=true;}});
+    if(!found){let customInput=document.querySelector('#giftOptions input[value="Custom"]');customInput.checked=true;customInput.closest('.gift-option').classList.add('selected');document.querySelector('.customGiftInput').value=g;document.querySelector('.customGiftContainer').style.display='block';}
+  });
+  nextStep(2);
+}
+
 function deleteCelebration(index){celebrations.splice(index,1);showOrders()}
 function resetForm(){document.querySelectorAll('input').forEach(i=>i.value='');resetGiftSelection();editingIndex=null;nextStep(1)}
 </script>
