@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AutoCelebrate™️</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;margin:0;background:#f5f7fb;color:#333}
+header{background:#4a86c5;color:white;padding:20px;text-align:center}
+.container{max-width:900px;margin:auto;padding:30px}
+.section{display:none}
+.section.active{display:block}
+.card{background:white;border-radius:14px;padding:30px;box-shadow:0 6px 16px rgba(0,0,0,0.08)}
+.btn{background:#4a86c5;color:white;padding:10px 18px;border:none;border-radius:8px;font-size:14px;cursor:pointer;margin-top:10px;margin-right:8px}
+.btn.secondary{background:#ccc;color:#333}
+.btn.danger{background:#d9534f}
+input,select{width:100%;padding:12px;margin-top:10px;margin-bottom:20px;border-radius:8px;border:1px solid #ddd;font-size:16px}
+.progress{display:flex;justify-content:space-between;margin-bottom:30px}
+.progress div{flex:1;text-align:center;padding:10px;border-bottom:4px solid #ddd}
+.progress .active{border-color:#4a86c5;font-weight:bold}
+footer{margin-top:60px;background:#222;color:#aaa;text-align:center;padding:20px}
+.list-item{padding:15px;border-bottom:1px solid #eee}
+.list-item strong{display:block;margin-bottom:6px}
+.actions{margin-top:8px}
+.gift-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-top:10px}
+.gift-option{display:flex;align-items:center;justify-content:center;border:2px solid #ddd;border-radius:12px;padding:18px 10px;cursor:pointer;font-weight:600;transition:all .2s ease;background:#fafafa;text-align:center;position:relative}
+.gift-option input{display:none}
+.gift-option span{pointer-events:none}
+.gift-option:hover{border-color:#4a86c5;background:#eef4fb}
+.gift-option.selected{border-color:#4a86c5;background:#4a86c5;color:white}
+</style>
+</head>
+<body>
+<header>
+<h2>AutoCelebrate™️</h2>
+<p>Never forget an important moment again</p>
+</header>
+<div class="container">
+<div class="progress">
+<div id="p1" class="active">1. Event</div>
+<div id="p2">2. Gift</div>
+<div id="p3">3. Delivery</div>
+<div id="p4">4. Payment</div>
+<div id="p5">5. Confirm</div>
+</div>
+<div id="step1" class="section active">
+<div class="card">
+<h2>Add a Celebration</h2>
+<label>Name</label>
+<input id="name" type="text" placeholder="Melissa">
+<label>Occasion</label>
+<select id="occasion">
+<option>Birthday</option>
+<option>Anniversary</option>
+<option>Holiday</option>
+</select>
+<label>Date</label>
+<input id="eventDate" type="date">
+<button class="btn" onclick="nextStep(2)">Next Step</button>
+</div>
+</div>
+<div id="step2" class="section">
+<div class="card">
+<h2>Select a Gift</h2>
+<div id="giftOptions" class="gift-options">
+<label class="gift-option"><input type="checkbox" value="Flowers" onchange="toggleGift(this)"><span>Flowers</span></label>
+<label class="gift-option"><input type="checkbox" value="Cookies" onchange="toggleGift(this)"><span>Cookies</span></label>
+<label class="gift-option"><input type="checkbox" value="Ice Cream" onchange="toggleGift(this)"><span>Ice Cream</span></label>
+<label class="gift-option"><input type="checkbox" value="Gift Card" onchange="toggleGift(this)"><span>Gift Card</span></label>
+<label class="gift-option"><input type="checkbox" value="Custom" onchange="toggleGift(this);toggleCustomGift(this)"><span>Customize Gift</span></label>
+</div>
+<div class="customGiftContainer" style="display:none;">
+<label>Describe Custom Gift</label>
+<input class="customGiftInput" type="text" placeholder="e.g. Personalized basket">
+</div>
+<label>Budget ($)</label>
+<input id="budget" type="number" placeholder="40">
+<button class="btn secondary" onclick="nextStep(1)">Back</button>
+<button class="btn" onclick="nextStep(3)">Next Step</button>
+</div>
+</div>
+<div id="step3" class="section">
+<div class="card">
+<h2>Delivery & Contact Details</h2>
+<label>Delivery Address</label>
+<input id="address" type="text" placeholder="123 Main St">
+<label>Delivery Date</label>
+<input id="deliveryDate" type="date">
+<label>Email</label>
+<input id="email" type="email" placeholder="you@example.com">
+<label>Phone Number</label>
+<input id="phone" type="tel" placeholder="(123) 456-7890">
+<label>Reminder Notification</label>
+<select id="reminder">
+<option value="0">No Reminder</option>
+<option value="1">1 Day Before</option>
+<option value="3">3 Days Before</option>
+<option value="7">1 Week Before</option>
+</select>
+<button class="btn secondary" onclick="nextStep(2)">Back</button>
+<button class="btn" onclick="nextStep(4)">Next Step</button>
+</div>
+</div>
+<div id="step4" class="section">
+<div class="card">
+<h2>Payment Method</h2>
+<label>Card Number</label>
+<input id="card" type="text" placeholder="1234 5678 9012 3456">
+<label>Expiration Date</label>
+<input id="exp" type="month">
+<label>CVV</label>
+<input id="cvv" type="number" placeholder="123">
+<button class="btn secondary" onclick="nextStep(3)">Back</button>
+<button class="btn" onclick="confirmOrder()">Next Step</button>
+</div>
+</div>
+<div id="step5" class="section">
+<div class="card">
+<h2>Confirm Your Gifts</h2>
+<p>Review all your scheduled celebrations and gifts below.</p>
+<ul id="summary"></ul>
+<button class="btn secondary" onclick="nextStep(4)">Back</button>
+<button class="btn" onclick="showOrders()">Confirm Order</button>
+</div>
+</div>
+<div id="orderListSection" class="section">
+<div class="card">
+<h2>Your Scheduled Celebrations</h2>
+<div id="orders"></div>
+<button class="btn" onclick="resetForm()">Add Another Celebration</button>
+</div>
+</div>
+</div>
+<footer>
+<p>© 2026 AutoCelebrate™️</p>
+</footer>
+<script>
+let celebrations=[];
+let editingIndex=null;
+function nextStep(step){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById('step'+step).classList.add('active');for(let i=1;i<=5;i++){document.getElementById('p'+i).classList.remove('active')}document.getElementById('p'+step).classList.add('active')}
+function getSelectedGifts(){let gifts=[];document.querySelectorAll('#giftOptions input').forEach(g=>{if(g.checked){if(g.value==='Custom'){let custom=document.querySelector('.customGiftInput').value.trim();if(custom) gifts.push(custom)}else{gifts.push(g.value)}}});return gifts}
+function toggleGift(el){let label=el.closest('.gift-option');if(label)label.classList.toggle('selected',el.checked)}
+function toggleCustomGift(){document.querySelector('.customGiftContainer').style.display=document.querySelector('.customGiftContainer').style.display==='block'?'none':'block'}
+function fillSummary(){let summary=document.getElementById('summary');summary.innerHTML='';celebrations.forEach(c=>{let giftsText=c.gifts.length>0?c.gifts.join(', '):'No gift selected';let li=document.createElement('li');li.innerHTML=`<strong>${c.name}</strong> (${c.occasion}) - Gifts: ${giftsText}`;summary.appendChild(li)})}
+function confirmOrder(){let gifts=getSelectedGifts();let order={name:document.getElementById('name').value,occasion:document.getElementById('occasion').value,eventDate:document.getElementById('eventDate').value,gifts:gifts,budget:document.getElementById('budget').value,delivery:document.getElementById('deliveryDate').value,reminder:document.getElementById('reminder').value,email:document.getElementById('email').value,phone:document.getElementById('phone').value};if(editingIndex!==null){celebrations[editingIndex]=order;editingIndex=null}else{celebrations.push(order)}resetGiftSelection();fillSummary();nextStep(5)}
+function resetGiftSelection(){document.querySelectorAll('#giftOptions input').forEach(i=>i.checked=false);document.querySelectorAll('.gift-option').forEach(l=>l.classList.remove('selected'));document.querySelector('.customGiftInput').value='';document.querySelector('.customGiftContainer').style.display='none'}
+function showOrders(){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));let list=document.getElementById('orders');list.innerHTML='';celebrations.forEach((c,index)=>{let giftsText=c.gifts.length>0?c.gifts.join(', '):'No gift selected';let item=document.createElement('div');item.className='list-item';item.innerHTML=`<strong>${c.name} - ${c.occasion}</strong><br>Event Date: ${c.eventDate}<br>Gifts: ${giftsText} ($${c.budget})<br>Delivery: ${c.delivery}<br>Reminder: ${c.reminder} day(s) before<br>Email: ${c.email}<br>Phone: ${c.phone}<div class="actions"><button class="btn" onclick="editCelebration(${index})">Edit</button><button class="btn danger" onclick="deleteCelebration(${index})">Delete</button></div>`;list.appendChild(item)});document.getElementById('orderListSection').classList.add('active')}
+function editCelebration(index){let c=celebrations[index];editingIndex=index;document.getElementById('name').value=c.name;document.getElementById('occasion').value=c.occasion;document.getElementById('eventDate').value=c.eventDate;document.getElementById('budget').value=c.budget;document.getElementById('deliveryDate').value=c.delivery;document.getElementById('reminder').value=c.reminder;document.getElementById('email').value=c.email;document.getElementById('phone').value=c.phone;resetGiftSelection();c.gifts.forEach(g=>{let found=false;document.querySelectorAll('#giftOptions input').forEach(i=>{if(i.value===g){i.checked=true;i.closest('.gift-option').classList.add('selected');found=true}});if(!found){let customInput=document.querySelector('#giftOptions input[value="Custom"]');customInput.checked=true;customInput.closest('.gift-option').classList.add('selected');document.querySelector('.customGiftInput').value=g;document.querySelector('.customGiftContainer').style.display='block'}});nextStep(2)}
+function deleteCelebration(index){celebrations.splice(index,1);showOrders()}
+function resetForm(){document.querySelectorAll('input').forEach(i=>i.value='');resetGiftSelection();editingIndex=null;nextStep(1)}
+</script>
+</body>
+</html>
